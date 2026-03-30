@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Write Review — Eventify{% endblock %}
+
+{% block extra_css %}
+<style>
+.review-wrapper { max-width: 600px; margin: 3rem auto; padding: 0 2rem; }
+.star-rating { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-direction: row-reverse; justify-content: flex-end; }
+.star-rating input { display: none; }
+.star-rating label { font-size: 2rem; cursor: pointer; color: var(--border); transition: color 0.2s; }
+.star-rating label:hover, .star-rating label:hover ~ label, .star-rating input:checked ~ label { color: #F59E0B; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="review-wrapper">
+    <a href="{% url 'event_detail' event.slug %}" style="color:var(--text-secondary);text-decoration:none;display:inline-flex;align-items:center;gap:0.5rem;margin-bottom:1.5rem;font-size:0.9rem;">
+        <i class="fa-solid fa-arrow-left"></i> Back to Event
+    </a>
+
+    <h1 class="section-title" style="margin-bottom:0.5rem;">⭐ Write a <span>Review</span></h1>
+    <p style="color:var(--text-secondary);margin-bottom:2rem;">Share your experience at {{ event.title }}</p>
+
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:24px;padding:2rem;">
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Your Rating</label>
+                <div class="star-rating">
+                    {% for i in "54321" %}
+                        <input type="radio" name="rating" id="star{{ i }}" value="{{ i }}">
+                        <label for="star{{ i }}"><i class="fa-solid fa-star"></i></label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Your Review</label>
+                <textarea name="comment" class="form-textarea" placeholder="Tell others about your experience..." rows="5"></textarea>
+
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fa-solid fa-paper-plane"></i> Submit Review
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

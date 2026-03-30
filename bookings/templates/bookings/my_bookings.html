@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings — Eventify{% endblock %}
+
+{% block extra_css %}
+<style>
+.bookings-wrapper { max-width: 900px; margin: 3rem auto; padding: 0 2rem; }
+.booking-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; display: grid; grid-template-columns: 140px 1fr auto; margin-bottom: 1rem; transition: all 0.3s ease; }
+.booking-item:hover { border-color: var(--primary); transform: translateX(4px); }
+.booking-img { width: 140px; height: 100%; object-fit: cover; }
+.booking-body { padding: 1.3rem; }
+.booking-event-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.5rem; }
+.booking-meta { color: var(--text-secondary); font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.booking-actions { padding: 1.3rem; display: flex; flex-direction: column; gap: 0.5rem; justify-content: center; min-width: 130px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bookings-wrapper">
+    <h1 class="section-title" style="margin-bottom:0.5rem;">🎟️ My <span>Bookings</span></h1>
+    <p style="color:var(--text-secondary);margin-bottom:2rem;">All your event bookings in one place</p>
+
+    {% if bookings %}
+        {% for booking in bookings %}
+            <div class="booking-item">
+                <img src="{{ booking.event.thumbnail.url }}" alt="{{ booking.event.title }}" class="booking-img">
+                <div class="booking-body">
+                    <div class="booking-event-title">{{ booking.event.title }}</div>
+                    <div class="booking-meta">
+                        <span><i class="fa-solid fa-calendar" style="color:var(--primary-light)"></i> {{ booking.event.start_date|date:"D, M d Y · h:i A" }}</span>
+                        <span><i class="fa-solid fa-location-dot" style="color:var(--primary-light)"></i> {{ booking.event.venue }}, {{ booking.event.city }}</span>
+                        <span><i class="fa-solid fa-ticket" style="color:var(--primary-light)"></i> {{ booking.ticket_type.name }} × {{ booking.quantity }}</span>
+                        <span><i class="fa-solid fa-money-bill" style="color:var(--primary-light)"></i> {% if booking.total_price == 0 %}Free{% else %}${{ booking.total_price }}{% endif %}</span>
+                    </div>
+                </div>
+                <div class="booking-actions">
+                    {% if booking.status == 'confirmed' %}
+                        <span class="badge badge-success" style="justify-content:center;">Confirmed</span>
+                    {% elif booking.status == 'pending' %}
+                        <span class="badge badge-warning" style="justify-content:center;">Pending</span>
+                    {% elif booking.status == 'cancelled' %}
+                        <span class="badge badge-danger" style="justify-content:center;">Cancelled</span>
+                    {% endif %}
+                    <a href="{% url 'booking_detail' booking.booking_id %}" class="btn btn-outline btn-sm">
+                        <i class="fa-solid fa-eye"></i> View
+                    </a>
+                    {% if booking.status == 'confirmed' %}
+                        <a href="{% url 'cancel_booking' booking.booking_id %}" class="btn btn-danger btn-sm">
+                            <i class="fa-solid fa-xmark"></i> Cancel
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div style="text-align:center;padding:5rem 2rem;color:var(--text-secondary);">
+            <i class="fa-solid fa-ticket" style="font-size:4rem;opacity:0.2;display:block;margin-bottom:1rem;"></i>
+            <h3 style="margin-bottom:0.5rem;">No bookings yet</h3>
+            <p style="margin-bottom:1.5rem;">You haven't booked any events yet</p>
+            <a href="{% url 'event_list' %}" class="btn btn-primary">
+                <i class="fa-solid fa-compass"></i> Explore Events
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

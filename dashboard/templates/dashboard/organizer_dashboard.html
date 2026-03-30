@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}Organizer Dashboard — Eventify{% endblock %}
+
+{% block extra_css %}
+<style>
+.dash-wrapper { padding: 3rem 0; }
+.dash-header { margin-bottom: 2.5rem; }
+.dash-grid { display: grid; grid-template-columns: 1fr 340px; gap: 2rem; }
+.event-row { display: grid; grid-template-columns: 60px 1fr auto; gap: 1rem; align-items: center; padding: 1rem; border-radius: 12px; background: var(--bg-hover); margin-bottom: 0.7rem; transition: all 0.2s; }
+.event-row:hover { background: rgba(124,58,237,0.08); }
+.event-row-img { width: 60px; height: 60px; border-radius: 10px; object-fit: cover; }
+.event-row-title { font-weight: 600; font-size: 0.92rem; }
+.event-row-meta { font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.2rem; }
+.booking-row { display: flex; justify-content: space-between; align-items: center; padding: 0.9rem; background: var(--bg-hover); border-radius: 12px; margin-bottom: 0.7rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container dash-wrapper">
+    <div class="dash-header">
+        <h1 class="section-title">👋 Welcome back, <span>{{ user.username }}</span></h1>
+        <p style="color:var(--text-secondary);">Here's what's happening with your events</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid-4" style="margin-bottom:2.5rem;">
+        <div class="stat-card">
+            <div class="stat-number">{{ total_events }}</div>
+            <div class="stat-label">Total Events</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ total_bookings }}</div>
+            <div class="stat-label">Total Bookings</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ events|length }}</div>
+            <div class="stat-label">Active Events</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">⭐</div>
+            <div class="stat-label">Top Organizer</div>
+        </div>
+    </div>
+
+    <div class="dash-grid">
+        <!-- Left -->
+        <div>
+            <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:1.5rem;margin-bottom:1.5rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;">
+                    <div style="font-weight:700;">📅 Your Events</div>
+                    <a href="{% url 'create_event' %}" class="btn btn-primary btn-sm">
+                        <i class="fa-solid fa-plus"></i> New Event
+                    </a>
+                </div>
+                {% for event in events %}
+                    <div class="event-row">
+                        <img src="{{ event.thumbnail.url }}" alt="{{ event.title }}" class="event-row-img">
+                        <div>
+                            <div class="event-row-title">{{ event.title }}</div>
+                            <div class="event-row-meta">
+                                <i class="fa-solid fa-calendar"></i> {{ event.start_date|date:"M d, Y" }}
+                                · {{ event.available_tickets }} spots left
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:0.5rem;">
+                            {% if event.status == 'published' %}
+                                <span class="badge badge-success">Live</span>
+                            {% elif event.status == 'draft' %}
+                                <span class="badge badge-warning">Draft</span>
+                            {% else %}
+                                <span class="badge badge-danger">{{ event.status|title }}</span>
+                            {% endif %}
+                            <a href="{% url 'edit_event' event.slug %}" class="btn btn-outline btn-sm">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div style="text-align:center;padding:2rem;color:var(--text-secondary);">
+                        <p>No events yet. <a href="{% url 'create_event' %}" style="color:var(--primary-light);">Create your first!</a></p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Right -->
+        <div>
+            <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:1.5rem;margin-bottom:1rem;">
+                <div style="font-weight:700;margin-bottom:1.2rem;">🔔 Recent Bookings</div>
+                {% for booking in recent_bookings %}
+                    <div class="booking-row">
+                        <div>
+                            <div style="font-weight:600;font-size:0.88rem;">{{ booking.user.username }}</div>
+                            <div style="font-size:0.78rem;color:var(--text-secondary);">{{ booking.event.title|truncatechars:25 }}</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-weight:700;font-size:0.9rem;">
+                                {% if booking.total_price == 0 %}Free{% else %}${{ booking.total_price }}{% endif %}
+                            </div>
+                            <div style="font-size:0.75rem;color:var(--text-secondary);">{{ booking.booked_at|timesince }} ago</div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p style="color:var(--text-secondary);font-size:0.9rem;text-align:center;padding:1rem;">No bookings yet</p>
+                {% endfor %}
+            </div>
+
+            <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:1.5rem;">
+                <div style="font-weight:700;margin-bottom:1.2rem;">⚡ Quick Actions</div>
+                <div style="display:flex;flex-direction:column;gap:0.7rem;">
+                    <a href="{% url 'create_event' %}" class="btn btn-primary btn-full">
+                        <i class="fa-solid fa-plus"></i> Create New Event
+                    </a>
+                    <a href="{% url 'my_bookings' %}" class="btn btn-outline btn-full">
+                        <i class="fa-solid fa-ticket"></i> View All Bookings
+                    </a>
+                    <a href="{% url 'profile' %}" class="btn btn-outline btn-full">
+                        <i class="fa-solid fa-user"></i> Edit Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Book — {{ event.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .book-wrapper { max-width: 700px; margin: 3rem auto; padding: 0 2rem; color: white; }
+    .ticket-option { 
+        background: #1f2937; border: 2px solid #374151; 
+        border-radius: 16px; padding: 1.5rem; margin-bottom: 1rem; 
+        cursor: pointer; position: relative; transition: 0.2s;
+    }
+    .ticket-option.selected { border-color: #7c3aed; background: rgba(124, 58, 237, 0.1); }
+    .ticket-option input[type="radio"] { position: absolute; opacity: 0; }
+    .qty-controls { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
+    .qty-btn { 
+        width: 35px; height: 35px; border-radius: 50%; background: #374151; 
+        border: 1px solid #4b5563; color: white; cursor: pointer; 
+    }
+    .summary-card { background: #1f2937; border: 1px solid #374151; border-radius: 15px; padding: 1.5rem; margin-top: 2rem; }
+    .summary-row { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #374151; }
+    .btn-submit { width: 100%; padding: 1rem; background: #7c3aed; color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 1.5rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="book-wrapper">
+    <a href="{% url 'event_detail' event.slug %}" style="color:#9ca3af; text-decoration:none;">← Back</a>
+    
+    <h1 style="margin-top:1rem;">{{ event.title }}</h1>
+
+    <form method="POST" id="booking-form">
+        {% csrf_token %}
+        
+        <h3 style="margin-bottom:1rem;">Select Tickets</h3>
+
+        {% for ticket in ticket_types %}
+            <div class="ticket-option" 
+                 data-id="{{ ticket.id }}" 
+                 data-price="{{ ticket.price|stringformat:'.2f' }}" 
+                 data-name="{{ ticket.name|escapejs }}" 
+                 data-free="{{ ticket.is_free|yesno:'true,false' }}"
+                 onclick="selectTicket(this)">
+                
+                <input type="radio" name="ticket_type" value="{{ ticket.id }}" id="tix_{{ ticket.id }}" required>
+                
+                <label for="tix_{{ ticket.id }}" style="cursor:pointer; width:100%; display:block;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <div style="font-weight:bold;">{{ ticket.name }}</div>
+                            <div style="font-size:0.85rem; color:#9ca3af;">{{ ticket.tickets_remaining }} remaining</div>
+                        </div>
+                        <div style="font-size:1.2rem; font-weight:bold; color:#a78bfa;">
+                            {% if ticket.is_free %}Free{% else %}${{ ticket.price }}{% endif %}
+                        </div>
+                    </div>
+                </label>
+            </div>
+        {% endfor %}
+
+        <div class="qty-section">
+            <label>Quantity</label>
+            <div class="qty-controls">
+                <button type="button" class="qty-btn" onclick="updateQuantity(-1)">-</button>
+                <span id="qty-val" style="font-weight:bold; font-size:1.2rem;">1</span>
+                <button type="button" class="qty-btn" onclick="updateQuantity(1)">+</button>
+            </div>
+            <input type="hidden" name="quantity" id="hidden-qty" value="1">
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-row">
+                <span>Ticket Type</span>
+                <span id="sum-ticket">None</span>
+            </div>
+            <div class="summary-row">
+                <span>Total Amount</span>
+                <span id="sum-total" style="font-weight:bold; color:#a78bfa;">$0.00</span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit">Confirm Booking</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // State variables
+    let currentPrice = 0;
+    let isFree = false;
+    let quantity = 1;
+
+    function selectTicket(element) {
+        // 1. Remove "selected" class from others
+        const options = document.querySelectorAll('.ticket-option');
+        options.forEach(opt => opt.classList.remove('selected'));
+        
+        // 2. Add class and check radio
+        element.classList.add('selected');
+        const radio = element.querySelector('input[type="radio"]');
+        if (radio) radio.checked = true;
+
+        // 3. Read data from the attributes (Cleanest way for linters)
+        currentPrice = parseFloat(element.getAttribute('data-price')) || 0;
+        isFree = element.getAttribute('data-free') === 'true';
+        const ticketName = element.getAttribute('data-name');
+
+        document.getElementById('sum-ticket').textContent = ticketName;
+        calculateTotal();
+    }
+
+    function updateQuantity(change) {
+        quantity = Math.max(1, Math.min(10, quantity + change));
+        document.getElementById('qty-val').textContent = quantity;
+        document.getElementById('hidden-qty').value = quantity;
+        calculateTotal();
+    }
+
+    function calculateTotal() {
+        const display = document.getElementById('sum-total');
+        if (isFree) {
+            display.textContent = 'Free';
+        } else {
+            const total = (currentPrice * quantity).toFixed(2);
+            display.textContent = '$' + total;
+        }
+    }
+</script>
+{% endblock %}

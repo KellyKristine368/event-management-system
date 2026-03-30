@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout — Eventify{% endblock %}
+
+{% block extra_css %}
+<style>
+.checkout-wrapper { max-width: 700px; margin: 3rem auto; padding: 0 2rem; }
+.checkout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.card-preview { background: var(--gradient); border-radius: 16px; padding: 1.5rem; color: white; aspect-ratio: 16/9; display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 1.5rem; }
+.card-number { font-size: 1.1rem; letter-spacing: 3px; font-weight: 600; }
+.card-label { font-size: 0.7rem; opacity: 0.7; text-transform: uppercase; letter-spacing: 1px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="checkout-wrapper">
+    <h1 class="section-title" style="margin-bottom:0.5rem;">💳 <span>Checkout</span></h1>
+    <p style="color:var(--text-secondary);margin-bottom:2rem;">Complete your booking for {{ booking.event.title }}</p>
+
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:1.5rem;margin-bottom:1.5rem;">
+        <div style="font-weight:700;margin-bottom:1rem;">Order Summary</div>
+        <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.9rem;">
+            <span style="color:var(--text-secondary);">Event</span>
+            <span style="font-weight:600;">{{ booking.event.title|truncatechars:30 }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.9rem;">
+            <span style="color:var(--text-secondary);">Ticket</span>
+            <span>{{ booking.ticket_type.name }} × {{ booking.quantity }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.8rem 0;font-size:1.1rem;font-weight:700;">
+            <span>Total</span>
+            <span style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">${{ booking.total_price }}</span>
+        </div>
+    </div>
+
+    <div class="card-preview">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:700;font-size:1.1rem;">Eventify Pay</span>
+            <i class="fa-brands fa-cc-visa" style="font-size:1.5rem;"></i>
+        </div>
+        <div>
+            <div class="card-number" id="card-display">•••• •••• •••• ••••</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+            <div>
+                <div class="card-label">Card Holder</div>
+                <div style="font-weight:600;" id="name-display">YOUR NAME</div>
+            </div>
+            <div>
+                <div class="card-label">Expires</div>
+                <div style="font-weight:600;" id="expiry-display">MM/YY</div>
+            </div>
+        </div>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label class="form-label">Card Number</label>
+            <div class="input-wrapper">
+                <i class="fa-solid fa-credit-card input-icon"></i>
+                <input type="text" class="form-input" placeholder="1234 5678 9012 3456" maxlength="19" id="card-number" oninput="formatCard(this)">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Card Holder Name</label>
+            <input type="text" class="form-input" placeholder="John Doe" id="card-name" oninput="document.getElementById('name-display').textContent = this.value.toUpperCase() || 'YOUR NAME'">
+        </div>
+        <div class="checkout-grid">
+            <div class="form-group">
+                <label class="form-label">Expiry Date</label>
+                <input type="text" class="form-input" placeholder="MM/YY" maxlength="5" id="expiry" oninput="document.getElementById('expiry-display').textContent = this.value || 'MM/YY'">
+            </div>
+            <div class="form-group">
+                <label class="form-label">CVV</label>
+                <input type="text" class="form-input" placeholder="•••" maxlength="3">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-full">
+            <i class="fa-solid fa-lock"></i> Pay ${{ booking.total_price }}
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function formatCard(input) {
+        let v = input.value.replace(/\D/g, '').substring(0, 16);
+        let parts = [];
+        for (let i = 0; i < v.length; i += 4) parts.push(v.substring(i, i + 4));
+        input.value = parts.join(' ');
+        const display = parts.join(' ').padEnd(19, '•').replace(/ /g, ' ');
+        document.getElementById('card-display').textContent = input.value || '•••• •••• •••• ••••';
+    }
+</script>
+{% endblock %}

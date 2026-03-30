@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Booking Confirmed — Eventify{% endblock %}
+
+{% block extra_css %}
+<style>
+.confirm-wrapper { max-width: 600px; margin: 3rem auto; padding: 0 2rem; text-align: center; }
+.confirm-icon { width: 80px; height: 80px; border-radius: 50%; background: rgba(16,185,129,0.15); border: 2px solid rgba(16,185,129,0.3); display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.5rem; animation: popIn 0.5s ease; }
+@keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.booking-detail-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; padding: 2rem; text-align: left; margin-top: 2rem; }
+.detail-row { display: flex; justify-content: space-between; padding: 0.8rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+.detail-row:last-child { border: none; }
+.detail-label { color: var(--text-secondary); }
+.detail-value { font-weight: 600; }
+.ticket-codes { margin-top: 1.5rem; }
+.ticket-code { background: var(--bg-hover); border: 1px dashed var(--border); border-radius: 10px; padding: 0.8rem 1rem; margin-bottom: 0.5rem; font-family: monospace; font-size: 0.85rem; color: var(--primary-light); display: flex; align-items: center; justify-content: space-between; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="confirm-wrapper">
+    <div class="confirm-icon">✅</div>
+    <h1 style="font-size:2rem;font-weight:900;margin-bottom:0.5rem;">Booking <span style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Confirmed!</span></h1>
+    <p style="color:var(--text-secondary);">Your tickets have been booked successfully. See you there!</p>
+
+    <div class="booking-detail-card">
+        <div style="font-weight:700;margin-bottom:1rem;font-size:1.1rem;">📋 Booking Details</div>
+        <div class="detail-row">
+            <span class="detail-label">Booking ID</span>
+            <span class="detail-value" style="font-size:0.8rem;font-family:monospace;">{{ booking.booking_id }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Event</span>
+            <span class="detail-value">{{ booking.event.title }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Ticket Type</span>
+            <span class="detail-value">{{ booking.ticket_type.name }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Quantity</span>
+            <span class="detail-value">{{ booking.quantity }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Date</span>
+            <span class="detail-value">{{ booking.event.start_date|date:"D, M d Y · h:i A" }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Venue</span>
+            <span class="detail-value">{{ booking.event.venue }}, {{ booking.event.city }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Total Paid</span>
+            <span class="detail-value" style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+                {% if booking.total_price == 0 %}Free{% else %}${{ booking.total_price }}{% endif %}
+            </span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Status</span>
+            <span class="badge badge-success">{{ booking.status|title }}</span>
+        </div>
+
+        <div class="ticket-codes">
+            <div style="font-weight:700;margin-bottom:0.8rem;font-size:0.9rem;">🎟️ Your Ticket Codes</div>
+            {% for ticket in booking.tickets.all %}
+                <div class="ticket-code">
+                    <span>{{ ticket.ticket_code }}</span>
+                    <i class="fa-solid fa-qrcode" style="color:var(--primary-light)"></i>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div style="display:flex;gap:1rem;margin-top:2rem;justify-content:center;flex-wrap:wrap;">
+        <a href="{% url 'my_bookings' %}" class="btn btn-primary">
+            <i class="fa-solid fa-ticket"></i> My Bookings
+        </a>
+        <a href="{% url 'event_list' %}" class="btn btn-outline">
+            <i class="fa-solid fa-compass"></i> Explore More
+        </a>
+    </div>
+</div>
+{% endblock %}

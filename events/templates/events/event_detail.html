@@ -1,0 +1,405 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ event.title }} — Eventify{% endblock %}
+
+{% block extra_css %}
+<style>
+.event-hero {
+    position: relative;
+    height: 500px;
+    overflow: hidden;
+}
+
+.event-hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.event-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(7,7,15,1) 0%, rgba(7,7,15,0.5) 50%, transparent 100%);
+}
+
+.event-hero-content {
+    position: absolute;
+    bottom: 2rem;
+    left: 0;
+    right: 0;
+    padding: 0 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.event-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 2rem;
+    padding: 3rem 0;
+}
+
+.event-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.event-section-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.event-section-title i { color: var(--primary-light); }
+
+.ticket-card {
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.ticket-card:hover { border-color: var(--primary); }
+.ticket-card.selected { border-color: var(--primary); background: rgba(124,58,237,0.1); }
+
+.ticket-name { font-weight: 700; margin-bottom: 0.3rem; }
+.ticket-price {
+    font-size: 1.4rem;
+    font-weight: 900;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.ticket-remaining { font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.3rem; }
+
+.sticky-sidebar { position: sticky; top: 90px; }
+
+.booking-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.organizer-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.5rem;
+}
+
+.organizer-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+}
+
+.map-placeholder {
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    margin-top: 1rem;
+    font-size: 0.9rem;
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem;
+    margin-top: 1rem;
+}
+
+.gallery-img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 10px;
+    transition: transform 0.3s ease;
+}
+
+.gallery-img:hover { transform: scale(1.03); }
+
+.review-card {
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+}
+
+.stars { color: #F59E0B; font-size: 0.85rem; }
+
+.quantity-control {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+.qty-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 1rem;
+}
+
+.qty-btn:hover { background: var(--primary); border-color: var(--primary); }
+.qty-num { font-size: 1.2rem; font-weight: 700; min-width: 30px; text-align: center; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="event-hero">
+    <img src="{{ event.thumbnail.url }}" alt="{{ event.title }}" class="event-hero-img">
+    <div class="event-hero-overlay"></div>
+    <div class="event-hero-content">
+        <div class="container">
+            <div style="display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap;">
+                <span class="badge badge-primary">{{ event.category.name }}</span>
+                {% if event.event_type == 'virtual' %}
+                    <span class="badge badge-info"><i class="fa-solid fa-wifi"></i> Virtual</span>
+                {% elif event.event_type == 'hybrid' %}
+                    <span class="badge badge-warning">Hybrid</span>
+                {% else %}
+                    <span class="badge badge-success">In Person</span>
+                {% endif %}
+                {% if event.is_featured %}
+                    <span class="badge badge-warning"><i class="fa-solid fa-star"></i> Featured</span>
+                {% endif %}
+            </div>
+            <h1 style="font-size:clamp(1.8rem,4vw,3rem);font-weight:900;letter-spacing:-1px;margin-bottom:1rem;">{{ event.title }}</h1>
+            <div style="display:flex;gap:2rem;flex-wrap:wrap;color:rgba(255,255,255,0.7);font-size:0.9rem;">
+                <span><i class="fa-solid fa-calendar" style="color:var(--primary-light)"></i> {{ event.start_date|date:"D, M d Y · h:i A" }}</span>
+                <span><i class="fa-solid fa-location-dot" style="color:var(--primary-light)"></i> {{ event.venue }}, {{ event.city }}</span>
+                <span><i class="fa-solid fa-users" style="color:var(--primary-light)"></i> {{ event.available_tickets }} spots left</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="event-detail-grid">
+        <!-- Left column -->
+        <div>
+            <!-- About -->
+            <div class="event-section">
+                <div class="event-section-title">
+                    <i class="fa-solid fa-circle-info"></i> About This Event
+                </div>
+                <p style="color:var(--text-secondary);line-height:1.8;">{{ event.description }}</p>
+            </div>
+
+            <!-- Location -->
+            <div class="event-section">
+                <div class="event-section-title">
+                    <i class="fa-solid fa-location-dot"></i> Location
+                </div>
+                <p style="font-weight:600;">{{ event.venue }}</p>
+                <p style="color:var(--text-secondary);font-size:0.9rem;margin-top:0.3rem;">{{ event.address }}, {{ event.city }}, {{ event.country }}</p>
+                {% if event.event_type == 'virtual' or event.event_type == 'hybrid' %}
+                    <a href="{{ event.virtual_link }}" target="_blank" class="btn btn-secondary btn-sm" style="margin-top:1rem;">
+                        <i class="fa-solid fa-video"></i> Join Online
+                    </a>
+                {% endif %}
+                <div class="map-placeholder">
+                    <i class="fa-solid fa-map" style="margin-right:0.5rem;"></i> Map view coming soon
+                </div>
+            </div>
+
+            <!-- Gallery -->
+            {% if images %}
+                <div class="event-section">
+                    <div class="event-section-title">
+                        <i class="fa-solid fa-images"></i> Gallery
+                    </div>
+                    <div class="gallery-grid">
+                        {% for image in images %}
+                            <img src="{{ image.image.url }}" alt="{{ image.caption }}" class="gallery-img">
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Reviews -->
+            <div class="event-section">
+                <div class="event-section-title">
+                    <i class="fa-solid fa-star"></i> Reviews
+                    <span class="badge badge-primary">{{ reviews.count }}</span>
+                </div>
+                {% if reviews %}
+                    {% for review in reviews %}
+                        <div class="review-card">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+                                <div style="display:flex;align-items:center;gap:0.7rem;">
+                                    <div class="organizer-avatar" style="width:36px;height:36px;font-size:0.9rem;">
+                                        {{ review.user.username|first|upper }}
+                                    </div>
+                                    <span style="font-weight:600;">{{ review.user.username }}</span>
+                                </div>
+                                <div class="stars">
+                                    {% for i in "12345" %}
+                                        <i class="fa-{% if forloop.counter <= review.rating %}solid{% else %}regular{% endif %} fa-star"></i>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <p style="color:var(--text-secondary);font-size:0.9rem;">{{ review.comment }}</p>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div style="text-align:center;padding:2rem;color:var(--text-secondary);">
+                        <i class="fa-regular fa-star" style="font-size:2rem;opacity:0.3;display:block;margin-bottom:0.5rem;"></i>
+                        No reviews yet. Be the first!
+                    </div>
+                {% endif %}
+                {% if user.is_authenticated %}
+                    <a href="{% url 'add_review' event.slug %}" class="btn btn-outline" style="margin-top:1rem;">
+                        <i class="fa-solid fa-pen"></i> Write a Review
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right sidebar -->
+        <div class="sticky-sidebar">
+            <div class="booking-card">
+                <div style="font-size:1.1rem;font-weight:700;margin-bottom:1.2rem;">
+                    🎟️ Get Your Tickets
+                </div>
+
+                {% if event.is_sold_out %}
+                    <div style="text-align:center;padding:2rem;color:var(--danger);">
+                        <i class="fa-solid fa-ban" style="font-size:2rem;margin-bottom:0.5rem;display:block;"></i>
+                        <strong>Sold Out</strong>
+                    </div>
+                {% else %}
+                    {% for ticket in ticket_types %}
+                        <div class="ticket-card">
+                            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                                <div>
+                                    <div class="ticket-name">{{ ticket.name }}</div>
+                                    <div class="ticket-remaining">{{ ticket.tickets_remaining }} remaining</div>
+                                </div>
+                                <div class="ticket-price">
+                                    {% if ticket.is_free %}Free{% else %}${{ ticket.price }}{% endif %}
+                                </div>
+                            </div>
+                            {% if ticket.description %}
+                                <p style="font-size:0.82rem;color:var(--text-secondary);margin-top:0.5rem;">{{ ticket.description }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'book_event' event.slug %}" class="btn btn-primary btn-full" style="margin-top:1rem;">
+                            <i class="fa-solid fa-ticket"></i> Book Now
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-primary btn-full" style="margin-top:1rem;">
+                            <i class="fa-solid fa-lock"></i> Login to Book
+                        </a>
+                    {% endif %}
+                {% endif %}
+
+                {% if user.is_authenticated %}
+                    <a href="{% url 'save_event' event.slug %}" class="btn btn-outline btn-full" style="margin-top:0.7rem;">
+                        <i class="fa-{% if is_saved %}solid{% else %}regular{% endif %} fa-bookmark"></i>
+                        {% if is_saved %}Saved{% else %}Save Event{% endif %}
+                    </a>
+                {% endif %}
+            </div>
+
+            <!-- Organizer -->
+            <div class="organizer-card">
+                <div class="organizer-avatar">{{ event.organizer.username|first|upper }}</div>
+                <div>
+                    <div style="font-size:0.75rem;color:var(--text-secondary);text-transform:uppercase;letter-spacing:1px;">Organized by</div>
+                    <div style="font-weight:700;">{{ event.organizer.username }}</div>
+                    {% if event.organizer.bio %}
+                        <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:0.2rem;">{{ event.organizer.bio|truncatewords:10 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Event info -->
+            <div class="booking-card" style="margin-top:1rem;">
+                <div style="display:flex;flex-direction:column;gap:1rem;">
+                    <div style="display:flex;gap:1rem;align-items:center;">
+                        <div style="width:40px;height:40px;border-radius:10px;background:rgba(124,58,237,0.15);display:flex;align-items:center;justify-content:center;color:var(--primary-light);flex-shrink:0;">
+                            <i class="fa-solid fa-calendar"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:0.75rem;color:var(--text-secondary);">Start Date</div>
+                            <div style="font-weight:600;font-size:0.9rem;">{{ event.start_date|date:"D, M d Y · h:i A" }}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:1rem;align-items:center;">
+                        <div style="width:40px;height:40px;border-radius:10px;background:rgba(6,182,212,0.15);display:flex;align-items:center;justify-content:center;color:var(--secondary);flex-shrink:0;">
+                            <i class="fa-solid fa-flag-checkered"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:0.75rem;color:var(--text-secondary);">End Date</div>
+                            <div style="font-weight:600;font-size:0.9rem;">{{ event.end_date|date:"D, M d Y · h:i A" }}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:1rem;align-items:center;">
+                        <div style="width:40px;height:40px;border-radius:10px;background:rgba(16,185,129,0.15);display:flex;align-items:center;justify-content:center;color:var(--success);flex-shrink:0;">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div>
+                            <div style="font-size:0.75rem;color:var(--text-secondary);">Capacity</div>
+                            <div style="font-weight:600;font-size:0.9rem;">{{ event.total_capacity }} total · {{ event.available_tickets }} left</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if user == event.organizer %}
+                <div style="display:flex;gap:0.7rem;margin-top:1rem;">
+                    <a href="{% url 'edit_event' event.slug %}" class="btn btn-outline" style="flex:1;justify-content:center;">
+                        <i class="fa-solid fa-pen"></i> Edit
+                    </a>
+                    <a href="{% url 'delete_event' event.slug %}" class="btn btn-danger" style="flex:1;justify-content:center;">
+                        <i class="fa-solid fa-trash"></i> Delete
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

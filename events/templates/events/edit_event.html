@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}Edit Event — Eventify{% endblock %}
+
+{% block extra_css %}
+<style>
+.edit-wrapper { max-width: 800px; margin: 3rem auto; padding: 0 2rem; }
+.form-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 24px; padding: 2.5rem; margin-bottom: 1.5rem; }
+.form-card-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.form-card-title i { color: var(--primary-light); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="edit-wrapper">
+    <a href="{% url 'event_detail' event.slug %}" style="color:var(--text-secondary);text-decoration:none;display:inline-flex;align-items:center;gap:0.5rem;margin-bottom:1.5rem;font-size:0.9rem;">
+        <i class="fa-solid fa-arrow-left"></i> Back to Event
+    </a>
+
+    <h1 class="section-title" style="margin-bottom:0.5rem;">✏️ Edit <span>Event</span></h1>
+    <p style="color:var(--text-secondary);margin-bottom:2rem;">Update the details for {{ event.title }}</p>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="form-card">
+            <div class="form-card-title"><i class="fa-solid fa-circle-info"></i> Basic Information</div>
+            <div class="form-group">
+                <label class="form-label">Event Title</label>
+                <input type="text" name="title" class="form-input" value="{{ event.title }}" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-select">
+                        {% for category in categories %}
+                            <option value="{{ category.id }}" {% if event.category == category %}selected{% endif %}>{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Event Type</label>
+                    <select name="event_type" class="form-select">
+                        <option value="physical" {% if event.event_type == 'physical' %}selected{% endif %}>In Person</option>
+                        <option value="virtual" {% if event.event_type == 'virtual' %}selected{% endif %}>Virtual</option>
+                        <option value="hybrid" {% if event.event_type == 'hybrid' %}selected{% endif %}>Hybrid</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea name="description" class="form-textarea" rows="5" required>{{ event.description }}</textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="draft" {% if event.status == 'draft' %}selected{% endif %}>Draft</option>
+                        <option value="published" {% if event.status == 'published' %}selected{% endif %}>Published</option>
+                        <option value="cancelled" {% if event.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Update Thumbnail</label>
+                    <input type="file" name="thumbnail" class="form-input" accept="image/*">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <div class="form-card-title"><i class="fa-solid fa-calendar"></i> Date & Time</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Start Date & Time</label>
+                    <input type="datetime-local" name="start_date" class="form-input" value="{{ event.start_date|date:'Y-m-d' }}T{{ event.start_date|date:'H:i' }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">End Date & Time</label>
+                    <input type="datetime-local" name="end_date" class="form-input" value="{{ event.end_date|date:'Y-m-d' }}T{{ event.end_date|date:'H:i' }}" required>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <div class="form-card-title"><i class="fa-solid fa-location-dot"></i> Location</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Venue</label>
+                    <input type="text" name="venue" class="form-input" value="{{ event.venue }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">City</label>
+                    <input type="text" name="city" class="form-input" value="{{ event.city }}">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Country</label>
+                    <input type="text" name="country" class="form-input" value="{{ event.country }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Total Capacity</label>
+                    <input type="number" name="total_capacity" class="form-input" value="{{ event.total_capacity }}" min="1">
+                </div>
+            </div>
+        </div>
+
+        <div style="display:flex;gap:1rem;">
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fa-solid fa-save"></i> Save Changes
+            </button>
+            <a href="{% url 'event_detail' event.slug %}" class="btn btn-outline btn-lg">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

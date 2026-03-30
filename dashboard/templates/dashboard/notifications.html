@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block title %}Notifications — Eventify{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Notifications container */
+.notif-wrapper {
+    max-width: 700px;
+    margin: 3rem auto;
+    padding: 0 2rem;
+}
+
+/* Individual notification */
+.notif-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 0.8rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    transition: all 0.2s;
+}
+
+.notif-item:hover {
+    border-color: var(--primary);
+    transform: translateX(4px);
+}
+
+/* Unread notification indicator */
+.notif-item.unread {
+    border-left: 3px solid var(--primary);
+}
+
+/* Icon container */
+.notif-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+/* Notification type colors */
+.notif-booking { background: rgba(124,58,237,0.15); }
+.notif-payment { background: rgba(16,185,129,0.15); }
+.notif-event { background: rgba(6,182,212,0.15); }
+.notif-reminder { background: rgba(245,158,11,0.15); }
+.notif-other { background: rgba(6,182,212,0.15); }
+
+/* Notification content */
+.notif-title {
+    margin-bottom: 0.2rem;
+}
+.notif-title.unread { font-weight: 700; }
+.notif-title.read { font-weight: 500; }
+
+.notif-message {
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.notif-time {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    margin-top: 0.5rem;
+}
+
+/* Small unread dot */
+.notif-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--primary);
+    flex-shrink: 0;
+    margin-top: 4px;
+}
+
+/* Empty notifications placeholder */
+.notif-empty {
+    text-align: center;
+    padding: 5rem 2rem;
+    color: var(--text-secondary);
+}
+.notif-empty i {
+    font-size: 4rem;
+    opacity: 0.2;
+    display: block;
+    margin-bottom: 1rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="notif-wrapper">
+    <h1 class="section-title" style="margin-bottom:0.5rem;">🔔 <span>Notifications</span></h1>
+    <p style="color:var(--text-secondary); margin-bottom:2rem;">Stay updated on your events</p>
+
+    {% if notifications %}
+        {% for notif in notifications %}
+            <div class="notif-item {% if not notif.is_read %}unread{% endif %}">
+                <div class="notif-icon 
+                    {% if notif.notification_type == 'booking' %}notif-booking
+                    {% elif notif.notification_type == 'payment' %}notif-payment
+                    {% elif notif.notification_type == 'event' %}notif-event
+                    {% elif notif.notification_type == 'reminder' %}notif-reminder
+                    {% else %}notif-other{% endif %}">
+                    {% if notif.notification_type == 'booking' %}🎟️
+                    {% elif notif.notification_type == 'payment' %}💳
+                    {% elif notif.notification_type == 'event' %}📅
+                    {% elif notif.notification_type == 'reminder' %}⏰
+                    {% else %}📢{% endif %}
+                </div>
+
+                <div style="flex:1;">
+                    <div class="notif-title {% if not notif.is_read %}unread{% else %}read{% endif %}">
+                        {{ notif.title }}
+                    </div>
+                    <div class="notif-message">{{ notif.message }}</div>
+                    <div class="notif-time">{{ notif.created_at|timesince }} ago</div>
+                </div>
+
+                {% if not notif.is_read %}
+                    <div class="notif-dot"></div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="notif-empty">
+            <i class="fa-regular fa-bell"></i>
+            <h3 style="margin-bottom:0.5rem;">All caught up!</h3>
+            <p>No new notifications right now</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
